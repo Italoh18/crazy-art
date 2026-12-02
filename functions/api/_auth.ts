@@ -39,10 +39,15 @@ export async function verifyPassword(password: string, hash: string, version: nu
   return legacyHash === hash;
 }
 
-const DEFAULT_JWT_SECRET = 'crazy-art-jwt-secret-2025-secure-key-cloud-pages';
+// A chave do login vem SOMENTE da variável JWT_SECRET da Cloudflare.
+// Sem ela, o login falha de propósito (nunca usa uma chave escrita no código).
+const requireSecret = (secret: string) => {
+  if (!secret) throw new Error('JWT_SECRET não configurado na Cloudflare');
+  return secret;
+};
 
 export async function createJWT(payload: any, secret: string) {
-  const keySecret = secret || DEFAULT_JWT_SECRET;
+  const keySecret = requireSecret(secret);
   
   const header = { alg: 'HS256', typ: 'JWT' };
   const encodedHeader = base64UrlEncode(JSON.stringify(header));
@@ -57,7 +62,11 @@ export async function createJWT(payload: any, secret: string) {
 
 export async function verifyJWT(token: string, secret: string) {
   try {
-    const keySecret = secret || DEFAULT_JWT_SECRET;
+    if (!secret) {
+      console.error('JWT_SECRET não configurado na Cloudflare');
+      return null;
+    }
+    const keySecret = secret;
 
     const [header, payload, signature] = token.split('.');
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(keySecret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
