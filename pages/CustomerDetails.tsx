@@ -1346,6 +1346,8 @@ export default function CustomerDetails() {
           });
           if (fullOrder.items) {
               const mappedItems = fullOrder.items.map((i: any) => ({
+                  id: i.id,
+                  type: i.type,
                   productId: i.catalog_id || 'manual',
                   productName: i.name,
                   quantity: i.quantity,
@@ -1502,8 +1504,9 @@ export default function CustomerDetails() {
           due_date: newOrderData.dueDate,
           items: orderItems,
           discount: Number(newOrderData.discount || 0),
-          status: 'open'
       };
+      // Pedido novo nasce "aberto"; na edição o status atual é mantido
+      if (!editingOrderId) payload.status = 'open';
       if (selectedListIdForOrder) {
           const selList = publicLists.find(l => String(l.id) === String(selectedListIdForOrder));
           let itemsToSave: any[] = [];

@@ -363,7 +363,11 @@ export const onRequest: any = async ({ request, env }: { request: Request, env: 
           return Response.json({ success: true });
       }
 
-      if (Object.keys(body).length <= 10 && (body.status || body.production_step || body.approval_image_url || body.change_request_desc || body.change_request_image_url || body.approval_date || body.completed_art_url)) {
+      // Edição completa (modal "Editar Pedido") manda itens/descrição/datas: não pode cair no atalho de status
+      const isFullEdit = Array.isArray(body.items) || body.description !== undefined
+        || body.order_date !== undefined || body.due_date !== undefined;
+
+      if (!isFullEdit && Object.keys(body).length <= 10 && (body.status || body.production_step || body.approval_image_url || body.change_request_desc || body.change_request_image_url || body.approval_date || body.completed_art_url)) {
         let updateQuery = 'UPDATE orders SET ';
         let updateParams: any[] = [];
         let clauses: string[] = [];
@@ -598,13 +602,21 @@ export const onRequest: any = async ({ request, env }: { request: Request, env: 
       const description = String(body.description || '').trim();
       const order_date = String(body.order_date || body.orderDate || '');
       const due_date = String(body.due_date || body.dueDate || '');
-      const status = String(body.status || 'open');
-      const size_list = body.size_list ? String(body.size_list) : null;
       const discount = Number(body.discount || 0);
 
       // 1. Atualiza dados básicos (Sem zerar datas se vierem nulas)
-      let updateOrderQuery = 'UPDATE orders SET description = ?, status = ?, size_list = ?, discount = ?';
-      let updateOrderParams = [description, status, size_list, discount];
+      // Status e lista de tamanhos só mudam se forem enviados (editar não pode reabrir pedido pago nem apagar a grade)
+      let updateOrderQuery = 'UPDATE orders SET description = ?, discount = ?';
+      let updateOrderParams: any[] = [description, discount];
+
+      if (body.status) {
+          updateOrderQuery += ', status = ?';
+          updateOrderParams.push(String(body.status));
+      }
+      if (body.size_list !== undefined) {
+          updateOrderQuery += ', size_list = ?';
+          updateOrderParams.push(body.size_list ? String(body.size_list) : null);
+      }
 
       if (order_date) {
           updateOrderQuery += ', order_date = ?';
@@ -622,19 +634,36 @@ export const onRequest: any = async ({ request, env }: { request: Request, env: 
 
       // 2. Se houver itens, sincroniza a tabela de itens e recalcula total
       if (Array.isArray(body.items)) {
+          // Guarda os itens antigos para não perder dados que o modal não mostra (tipo, custo, grade, links...)
+          const { results: oldItemsRows } = await env.DB.prepare('SELECT * FROM order_items WHERE order_id = ?').bind(String(id)).all();
+          const oldItems = new Map((oldItemsRows || []).map((o: any) => [String(o.id), o]));
+
           // Remove itens antigos
           await env.DB.prepare('DELETE FROM order_items WHERE order_id = ?').bind(String(id)).run();
 
           let calculatedTotal = 0;
           let calculatedCost = 0;
 
-          for (const item of body.items) {
+          for (const rawItem of body.items) {
+              const old: any = rawItem.id ? oldItems.get(String(rawItem.id)) : null;
+              const item: any = old ? {
+                  type: old.type,
+                  cost_price: old.cost_price,
+                  download_link: old.download_link,
+                  size_list: old.size_list,
+                  layout_option: old.layout_option,
+                  mold_option: old.mold_option,
+                  art_link: old.art_link,
+                  art_extras_desc: old.art_extras_desc,
+                  wants_digital_grid: old.wants_digital_grid,
+                  ...Object.fromEntries(Object.entries(rawItem).filter(([, v]) => v !== undefined && v !== null))
+              } : rawItem;
               const itemId = crypto.randomUUID();
               const q = Number(item.quantity || 1);
               const p = Number(item.unitPrice || item.unit_price || item.price || 0);
               const c = Number(item.cost_price || item.costPrice || item.cost || 0);
               const subtotal = Number(item.total || (p * q));
-              const dl = item.downloadLink || null;
+              const dl = item.downloadLink || item.download_link || null;
 
               calculatedTotal += subtotal;
               calculatedCost += (c * q);
