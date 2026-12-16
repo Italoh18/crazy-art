@@ -1221,10 +1221,11 @@ export default function Shop() {
                             )}
                         </button>
 
-                        {/* Caneca Sublimação (em breve - ainda sem página) */}
+                        {/* Caneca Sublimação */}
                         <button
                             type="button"
-                            className="group relative h-80 rounded-[2.5rem] border border-white/10 overflow-hidden bg-gradient-to-br from-rose-900/40 via-pink-900/20 to-black transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl hover:border-rose-500/30 cursor-default"
+                            onClick={() => navigate('/caneca-sublimacao')}
+                            className="group relative h-80 rounded-[2.5rem] border border-white/10 overflow-hidden bg-gradient-to-br from-rose-900/40 via-pink-900/20 to-black transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl hover:border-rose-500/30"
                         >
                             <div className="absolute inset-0 bg-grid-pattern opacity-10 mix-blend-overlay pointer-events-none" />
                             <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(244,63,94,0.15)_0%,transparent_60%)] group-hover:opacity-100 transition-opacity" />
@@ -1258,41 +1259,6 @@ export default function Shop() {
                         </button>
                     </div>
 
-                    {role === 'admin' && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <button 
-                                onClick={() => setActiveTab('product')}
-                                className="group relative bg-zinc-900 border border-zinc-800 rounded-[2.5rem] p-8 text-left hover:border-primary/50 transition-all duration-500 hover:scale-[1.02] overflow-hidden"
-                            >
-                                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-[60px] group-hover:bg-primary/10 transition-colors" />
-                                <div className="flex items-center gap-6">
-                                    <div className="bg-primary/10 w-14 h-14 rounded-2xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500">
-                                        <ShoppingBag size={28} />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-2xl font-black text-white uppercase tracking-tighter">Produtos</h3>
-                                        <p className="text-zinc-500 text-[10px] uppercase tracking-widest font-bold">Catálogo de Hardwares e Insumos</p>
-                                    </div>
-                                </div>
-                            </button>
-
-                            <button 
-                                onClick={() => setActiveTab('service')}
-                                className="group relative bg-zinc-900 border border-zinc-800 rounded-[2.5rem] p-8 text-left hover:border-blue-500/50 transition-all duration-500 hover:scale-[1.02] overflow-hidden"
-                            >
-                                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-[60px] group-hover:bg-blue-500/10 transition-colors" />
-                                <div className="flex items-center gap-6">
-                                    <div className="bg-blue-500/10 w-14 h-14 rounded-2xl flex items-center justify-center text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-all duration-500">
-                                        <Wrench size={28} />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-2xl font-black text-white uppercase tracking-tighter">Serviços</h3>
-                                        <p className="text-zinc-500 text-[10px] uppercase tracking-widest font-bold">Artes Sob Medida e Consultoria</p>
-                                    </div>
-                                </div>
-                            </button>
-                        </div>
-                    )}
                 </div>
                 
                 <div className="max-w-4xl mx-auto px-4">
