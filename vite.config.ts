@@ -25,12 +25,12 @@ export default defineConfig(({ mode }) => {
           main: 'index.html',
         },
         output: {
+          // vendor-utils e vendor-canvas removidos: o helper de lazy-load do Vite caía dentro deles
+          // e o main passava a baixar ~1,9 MB em todo primeiro acesso. Agora cada página puxa só o que usa.
           manualChunks: {
             'vendor-react': ['react', 'react-dom', 'react-router-dom'],
             'vendor-ui': ['lucide-react', 'framer-motion'],
-            'vendor-canvas': ['konva', 'react-konva', 'use-image'],
-            'vendor-charts': ['recharts'],
-            'vendor-utils': ['jspdf', 'pdfjs-dist', 'docx', 'jszip', 'opentype.js', 'gifenc']
+            'vendor-charts': ['recharts']
           }
         }
       },
