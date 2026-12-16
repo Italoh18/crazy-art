@@ -42,6 +42,7 @@ const LayoutSimples = lazy(() => import('./pages/LayoutSimples'));
 const MontagemMolde = lazy(() => import('./pages/MontagemMolde'));
 const MatrizBordado = lazy(() => import('./pages/MatrizBordado'));
 const Vetorizacao = lazy(() => import('./pages/Vetorizacao'));
+const CanecaSublimacao = lazy(() => import('./pages/CanecaSublimacao'));
 const MoldesManager = lazy(() => import('./pages/MoldesManager'));
 const AdminMockupSoon = lazy(() => import('./pages/AdminMockupSoon'));
 const AdminPublicList = lazy(() => import('./pages/AdminPublicList'));
@@ -115,6 +116,7 @@ const AppRoutes = () => {
                 <Route path="/montagem-molde" element={<MontagemMolde />} />
                 <Route path="/matriz-bordado" element={<MatrizBordado />} />
                 <Route path="/vetorizacao" element={<Vetorizacao />} />
+                <Route path="/caneca-sublimacao" element={<CanecaSublimacao />} />
                 <Route path="/lista-publica/:id" element={<ListaPublica />} />
                 <Route path="/minha-area" element={<ClientRoute />} />
                 <Route path="/my-orders" element={<ClientOrdersRoute />} />

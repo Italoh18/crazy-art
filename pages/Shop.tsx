@@ -1238,12 +1238,11 @@ export default function Shop() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <span className="inline-block px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-[9px] font-black text-rose-200 uppercase tracking-widest">Em breve</span>
                                     <h3 className="text-3xl font-black text-white leading-none uppercase tracking-tighter italic">
                                         Caneca
                                         <span className="block text-xl font-medium opacity-80 text-rose-300">Sublimação</span>
                                     </h3>
-                                    <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest max-w-[150px]">Sua arte estampada na cerâmica</p>
+                                    <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest max-w-[150px]">Monte sua arte e veja em 3D</p>
                                 </div>
                             </div>
 
