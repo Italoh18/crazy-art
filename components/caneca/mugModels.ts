@@ -61,10 +61,18 @@ export function composeTexture(spec: MugSpec, canvas: HTMLCanvasElement, design:
     ctx.drawImage(design, (W - pw) / 2, (H - ph) / 2, pw, ph);
   }
   if (spec.magic && heat < 1) {
-    ctx.globalAlpha = 1 - heat;
-    ctx.fillStyle = '#0b0b0d';
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 1;
+    // O calor sobe pela parede: a parte de baixo clareia primeiro e a frente de revelação vai subindo,
+    // com uma borda suave. heat 0 = tudo preto, heat 1 = tudo revelado.
+    const band = H * 0.22;
+    const front = (1 - heat) * (H + band);          // posição da frente, contada do topo
+    const solidH = Math.min(H, front);
+    if (solidH > 0) {
+      const g = ctx.createLinearGradient(0, front - band, 0, front);
+      g.addColorStop(0, 'rgba(11,11,13,1)');
+      g.addColorStop(1, 'rgba(11,11,13,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, solidH);
+    }
   }
 }
 

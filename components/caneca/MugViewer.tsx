@@ -129,12 +129,12 @@ export default function MugViewer({ kind, design, version, hot, className }: Pro
     if (!st) return;
     cancelAnimationFrame(st.anim);
     if (!MUGS[kind].magic) { st.heat = 1; redraw(); return; }
-    const from = st.heat, to = hot ? 1 : 0, dur = 1100 * Math.abs(to - from);
+    const from = st.heat, to = hot ? 1 : 0, dur = 3200 * Math.abs(to - from);
     if (dur === 0) { redraw(); return; }
     const t0 = performance.now();
     const step = (now: number) => {
       const k = Math.min(1, (now - t0) / dur);
-      st.heat = from + (to - from) * (k * k * (3 - 2 * k));
+      st.heat = from + (to - from) * (k * 0.75 + 0.25 * k * k * (3 - 2 * k));
       redraw();
       if (k < 1) st.anim = requestAnimationFrame(step);
     };
