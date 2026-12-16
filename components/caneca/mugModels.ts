@@ -138,20 +138,54 @@ export function buildMug(spec: MugSpec): MugBuild {
   floor.translate(0, FLOOR, 0);
   add(floor, glossy('#f4f4f1'));
 
-  // alça em C (plano vertical, saindo para +Z)
+  // alça em "D": sai quase na horizontal do topo, faz curva larga, desce pela borda externa e volta
+  // ao corpo; a seção é oval e engrossa nas duas junções (filetes), como na caneca de verdade.
   const hd = spec.handle;
   const radiusAt = (y: number) => rBottom + (rTop - rBottom) * (y / H);
-  const pts: THREE.Vector3[] = [];
-  const mid = (hd.yTop + hd.yBottom) / 2, half = (hd.yTop - hd.yBottom) / 2;
-  for (let i = 0; i <= 48; i++) {
-    const a = -Math.PI / 2 + (Math.PI * i) / 48;
-    const y = mid - half * Math.sin(a);
-    const edge = Math.abs(a) > Math.PI / 2 - 0.001;
-    const z = (edge ? radiusAt(y) - 2.5 : radiusAt(y) - 2) + hd.reach * Math.pow(Math.max(0, Math.cos(a)), 0.8);
-    pts.push(new THREE.Vector3(0, y, z));
+  const Hh = hd.yTop - hd.yBottom, R = hd.reach;
+  const P = (u: number, y: number) => new THREE.Vector3(0, y, radiusAt(y) + u); // u = distância a partir da parede
+  const curve = new THREE.CatmullRomCurve3([
+    P(-2.5, hd.yTop),
+    P(R * 0.25, hd.yTop + 1.8),
+    P(R * 0.62, hd.yTop - 0.5),
+    P(R * 0.90, hd.yTop - Hh * 0.16),
+    P(R * 1.00, hd.yTop - Hh * 0.42),
+    P(R * 0.95, hd.yBottom + Hh * 0.30),
+    P(R * 0.72, hd.yBottom + Hh * 0.07),
+    P(R * 0.38, hd.yBottom - 0.8),
+    P(-2.5, hd.yBottom + 0.4),
+  ], false, 'centripetal');
+
+  const SEG = 120, RING = 28;
+  const halfT = hd.tube * 0.95;   // meia espessura (no plano da alça)
+  const halfW = hd.tube * 1.2;    // meia largura (de lado a lado)
+  const pos: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= SEG; i++) {
+    const t = i / SEG;
+    const c = curve.getPoint(t), tan = curve.getTangent(t);
+    const n = new THREE.Vector3(0, tan.z, -tan.y).normalize();   // perpendicular dentro do plano da alça
+    const fl = Math.exp(-Math.pow(t / 0.11, 2)) + Math.exp(-Math.pow((1 - t) / 0.11, 2));
+    const a = halfT * (1 + 0.30 * fl), w = halfW * (1 + 0.45 * fl);
+    for (let j = 0; j < RING; j++) {
+      const ph = (j / RING) * Math.PI * 2;
+      pos.push(c.x + w * Math.sin(ph), c.y + n.y * a * Math.cos(ph), c.z + n.z * a * Math.cos(ph));
+    }
   }
-  const handleGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, hd.tube, 20, false);
-  handleGeo.scale(0.82, 1, 1);
+  for (let i = 0; i < SEG; i++) for (let j = 0; j < RING; j++) {
+    const a0 = i * RING + j, a1 = i * RING + ((j + 1) % RING), b0 = (i + 1) * RING + j, b1 = (i + 1) * RING + ((j + 1) % RING);
+    idx.push(a0, b0, a1, a1, b0, b1);
+  }
+  // garante faces voltadas para fora (volume positivo)
+  let vol = 0;
+  for (let k = 0; k < idx.length; k += 3) {
+    const A = new THREE.Vector3().fromArray(pos, idx[k] * 3), B = new THREE.Vector3().fromArray(pos, idx[k + 1] * 3), C = new THREE.Vector3().fromArray(pos, idx[k + 2] * 3);
+    vol += A.dot(B.cross(C));
+  }
+  if (vol < 0) for (let k = 0; k < idx.length; k += 3) { const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
+  const handleGeo = new THREE.BufferGeometry();
+  handleGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  handleGeo.setIndex(idx);
+  handleGeo.computeVertexNormals();
   add(handleGeo, handleMat);
 
   return {
