@@ -8,6 +8,7 @@ export interface MugSpec {
   short: string;
   fallbackPrice: number;
   magic: boolean;
+  soon?: boolean;    // aparece como "Em breve" e não pode ser selecionada
   heightMm: number;
   rTop: number;      // raio externo no topo (mm)
   rBottom: number;   // raio externo na base (mm)
@@ -30,7 +31,7 @@ export const MUGS: Record<MugKind, MugSpec> = {
     handle: { yTop: 82, yBottom: 24, reach: 31, tube: 6 },
   },
   xicara: {
-    kind: 'xicara', label: 'Xícara de Porcelana', short: 'Xícara', fallbackPrice: 25, magic: false,
+    kind: 'xicara', label: 'Xícara de Porcelana', short: 'Xícara', fallbackPrice: 25, magic: false, soon: true,
     heightMm: 60, rTop: 36, rBottom: 25, printWMm: 140, printHMm: 45,
     handle: { yTop: 50, yBottom: 22, reach: 20, tube: 4 },
   },

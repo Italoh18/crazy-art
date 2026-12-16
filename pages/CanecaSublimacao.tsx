@@ -93,14 +93,16 @@ export default function CanecaSublimacao() {
             const active = kind === k;
             return (
               <button
-                key={k} type="button" onClick={() => setKind(k)}
-                className={`relative rounded-2xl border overflow-hidden flex flex-col items-center justify-end p-2 transition bg-gradient-to-b from-zinc-900 to-zinc-950 ${active ? 'border-primary shadow-[0_0_24px_rgba(245,158,11,0.25)]' : 'border-zinc-800 hover:border-zinc-600'}`}
+                key={k} type="button" disabled={!!MUGS[k].soon} onClick={() => !MUGS[k].soon && setKind(k)}
+                className={`relative rounded-2xl border overflow-hidden flex flex-col items-center justify-end p-2 transition bg-gradient-to-b from-zinc-900 to-zinc-950 ${MUGS[k].soon ? 'border-zinc-800 opacity-60 cursor-not-allowed' : active ? 'border-primary shadow-[0_0_24px_rgba(245,158,11,0.25)]' : 'border-zinc-800 hover:border-zinc-600'}`}
               >
                 {thumbs ? (
                   <img src={thumbs[k]} alt={MUGS[k].label} className="w-full max-w-[120px] md:max-w-none md:h-[78px] md:w-auto object-contain flex-1 min-h-0" />
                 ) : <div className="flex-1" />}
                 <span className="text-[10px] font-black text-white uppercase tracking-wider leading-tight text-center">{MUGS[k].short}</span>
-                <span className="text-[10px] font-bold text-primary">{brl(priceOf[k])}</span>
+                {MUGS[k].soon
+                  ? <span className="mt-0.5 px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-[9px] font-black text-zinc-300 uppercase tracking-widest">Em breve</span>
+                  : <span className="text-[10px] font-bold text-primary">{brl(priceOf[k])}</span>}
               </button>
             );
           })}
