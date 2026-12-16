@@ -78,6 +78,25 @@ export default function CanecaSublimacao() {
             </div>
             <span className="flex items-center gap-1 text-[10px] text-zinc-500 font-bold uppercase tracking-widest"><Move3d size={14} /> Arraste para girar</span>
           </div>
+          {/* opções de tipo, compactas dentro do 3D (só no celular) */}
+          <div className="md:hidden absolute left-3 top-[88px] z-10 flex flex-col gap-1.5">
+            {MUG_ORDER.map((k) => {
+              const active = kind === k;
+              const soon = !!MUGS[k].soon;
+              return (
+                <button
+                  key={k} type="button" disabled={soon} onClick={() => !soon && setKind(k)} aria-label={MUGS[k].label}
+                  className={`w-[54px] rounded-xl border bg-black/50 backdrop-blur-sm flex flex-col items-center pt-1 pb-1 transition ${soon ? 'border-zinc-800 opacity-60' : active ? 'border-primary shadow-[0_0_14px_rgba(245,158,11,0.35)]' : 'border-zinc-700'}`}
+                >
+                  <div className="h-[38px] w-full flex items-center justify-center">
+                    {thumbs && <img src={thumbs[k]} alt="" className="max-h-full max-w-full object-contain" />}
+                  </div>
+                  <span className="text-[8px] font-black text-white uppercase tracking-wide leading-none mt-0.5">{k === 'comum' ? 'Comum' : k === 'magica' ? 'Mágica' : 'Xícara'}</span>
+                  <span className="text-[8px] font-bold text-primary leading-none mt-0.5">{soon ? 'Breve' : brl(priceOf[k]).replace('R$\u00a0', '')}</span>
+                </button>
+              );
+            })}
+          </div>
           {spec.magic && (
             <button
               type="button" onClick={() => setHot((h) => !h)}
@@ -88,7 +107,7 @@ export default function CanecaSublimacao() {
           )}
         </div>
 
-        <div className="grid grid-cols-3 md:grid-cols-1 md:grid-rows-3 md:h-full min-h-0 gap-3">
+        <div className="hidden md:grid md:grid-cols-1 md:grid-rows-3 md:h-full min-h-0 gap-3">
           {MUG_ORDER.map((k) => {
             const active = kind === k;
             return (
