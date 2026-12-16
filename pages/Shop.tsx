@@ -7,7 +7,7 @@ import {
   Plus as PlusIcon, CreditCard, Loader2, MessageCircle, MessageSquare, 
   Lock, UserPlus, ChevronRight, ListChecks, Upload, 
   Info, AlertTriangle, Wallet, Check, Film, FileText, Layers, Hash, ToggleLeft, ToggleRight,
-  Coins, Ticket, Palette, CloudDownload, Filter, ArrowUpRight, Zap, Image as ImageIcon, Sparkles, Tag, Crown, Scissors, ShoppingBag, Wrench, Star, Truck
+  Coins, Ticket, Palette, CloudDownload, Filter, ArrowUpRight, Zap, Image as ImageIcon, Sparkles, Tag, Crown, Scissors, ShoppingBag, Wrench, Star, Truck, Coffee
 } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -1214,8 +1214,45 @@ export default function Shop() {
                             {products.find(p => p.name.toLowerCase().includes('vetoriza'))?.imageUrl && (
                                 <div className="absolute right-[-10%] bottom-[-5%] w-48 h-48 -rotate-12 group-hover:-rotate-6 group-hover:scale-110 transition-all duration-700 pointer-events-none z-30 drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
                                     <img 
-                                        src={products.find(p => p.name.toLowerCase().includes('vetoriza'))?.imageUrl} 
-                                        className="w-full h-full object-contain" 
+                                        src={products.find(p => p.name.toLowerCase().includes('vetoriza'))?.imageUrl}
+                                        className="w-full h-full object-contain"
+                                    />
+                                </div>
+                            )}
+                        </button>
+
+                        {/* Caneca Sublimação (em breve - ainda sem página) */}
+                        <button
+                            type="button"
+                            className="group relative h-80 rounded-[2.5rem] border border-white/10 overflow-hidden bg-gradient-to-br from-rose-900/40 via-pink-900/20 to-black transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl hover:border-rose-500/30 cursor-default"
+                        >
+                            <div className="absolute inset-0 bg-grid-pattern opacity-10 mix-blend-overlay pointer-events-none" />
+                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(244,63,94,0.15)_0%,transparent_60%)] group-hover:opacity-100 transition-opacity" />
+
+                            <div className="relative h-full w-full p-8 flex flex-col justify-between z-20">
+                                <div className="flex justify-between items-start">
+                                    <div className="p-4 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 shadow-lg group-hover:scale-110 transition-transform duration-500 text-rose-300">
+                                        <Coffee size={32} strokeWidth={1.5} />
+                                    </div>
+                                    <div className="w-4 h-4 rounded-full bg-rose-500 animate-pulse shadow-[0_0_20px_#f43f5e]" />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <span className="inline-block px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-[9px] font-black text-rose-200 uppercase tracking-widest">Em breve</span>
+                                    <h3 className="text-3xl font-black text-white leading-none uppercase tracking-tighter italic">
+                                        Caneca
+                                        <span className="block text-xl font-medium opacity-80 text-rose-300">Sublimação</span>
+                                    </h3>
+                                    <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest max-w-[150px]">Sua arte estampada na cerâmica</p>
+                                </div>
+                            </div>
+
+                            {/* Product Image on Front */}
+                            {products.find(p => p.name.toLowerCase().includes('caneca'))?.imageUrl && (
+                                <div className="absolute right-[-10%] bottom-[-5%] w-48 h-48 rotate-12 group-hover:rotate-6 group-hover:scale-110 transition-all duration-700 pointer-events-none z-30 drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+                                    <img
+                                        src={products.find(p => p.name.toLowerCase().includes('caneca'))?.imageUrl}
+                                        className="w-full h-full object-contain"
                                     />
                                 </div>
                             )}
