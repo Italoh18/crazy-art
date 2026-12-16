@@ -62,8 +62,8 @@ export default function CanecaSublimacao() {
       </div>
 
       {/* 3D + tipos */}
-      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_200px] gap-4">
-        <div className="relative rounded-3xl border border-zinc-800 bg-gradient-to-b from-zinc-900 to-zinc-950 overflow-hidden h-[340px] md:h-[470px]">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_200px] md:h-[470px] gap-4">
+        <div className="relative rounded-3xl border border-zinc-800 bg-gradient-to-b from-zinc-900 to-zinc-950 overflow-hidden h-[340px] md:h-full">
           {webglFail ? (
             <div className="absolute inset-0 flex items-center justify-center text-zinc-500 text-sm p-6 text-center">
               Seu navegador não conseguiu abrir a visualização 3D.
@@ -88,17 +88,17 @@ export default function CanecaSublimacao() {
           )}
         </div>
 
-        <div className="grid grid-cols-3 md:grid-cols-1 md:grid-rows-3 gap-3">
+        <div className="grid grid-cols-3 md:grid-cols-1 md:grid-rows-3 md:h-full min-h-0 gap-3">
           {MUG_ORDER.map((k) => {
             const active = kind === k;
             return (
               <button
                 key={k} type="button" disabled={!!MUGS[k].soon} onClick={() => !MUGS[k].soon && setKind(k)}
-                className={`relative rounded-2xl border overflow-hidden flex flex-col items-center justify-end p-2 transition bg-gradient-to-b from-zinc-900 to-zinc-950 ${MUGS[k].soon ? 'border-zinc-800 opacity-60 cursor-not-allowed' : active ? 'border-primary shadow-[0_0_24px_rgba(245,158,11,0.25)]' : 'border-zinc-800 hover:border-zinc-600'}`}
+                className={`relative min-h-0 rounded-2xl border overflow-hidden flex flex-col items-center justify-end p-2 transition bg-gradient-to-b from-zinc-900 to-zinc-950 ${MUGS[k].soon ? 'border-zinc-800 opacity-60 cursor-not-allowed' : active ? 'border-primary shadow-[0_0_24px_rgba(245,158,11,0.25)]' : 'border-zinc-800 hover:border-zinc-600'}`}
               >
-                {thumbs ? (
-                  <img src={thumbs[k]} alt={MUGS[k].label} className="w-full max-w-[120px] md:max-w-none md:h-[78px] md:w-auto object-contain flex-1 min-h-0" />
-                ) : <div className="flex-1" />}
+                <div className="flex-1 min-h-0 w-full h-[84px] md:h-auto flex items-center justify-center">
+                  {thumbs && <img src={thumbs[k]} alt={MUGS[k].label} className="max-h-full max-w-full object-contain" />}
+                </div>
                 <span className="text-[10px] font-black text-white uppercase tracking-wider leading-tight text-center">{MUGS[k].short}</span>
                 {MUGS[k].soon
                   ? <span className="mt-0.5 px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-[9px] font-black text-zinc-300 uppercase tracking-widest">Em breve</span>
