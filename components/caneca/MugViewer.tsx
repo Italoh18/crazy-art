@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -22,19 +22,29 @@ function makeLights(scene: THREE.Scene) {
   scene.add(fill);
 }
 
-export default function MugViewer({ kind, design, version, hot, className }: Props) {
+export interface MugViewerHandle {
+  getCanvas: () => HTMLCanvasElement | null;
+  /** Durante a gravação o 3D redesenha a cada quadro (normalmente só redesenha quando algo muda). */
+  setRecording: (on: boolean) => void;
+}
+
+const MugViewer = forwardRef<MugViewerHandle, Props>(function MugViewer({ kind, design, version, hot, className }, ref) {
   const mountRef = useRef<HTMLDivElement>(null);
   const S = useRef<{
     renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls;
-    mug: MugBuild | null; shadow: THREE.Mesh | null; need: boolean; heat: number; raf: number; anim: number;
+    mug: MugBuild | null; shadow: THREE.Mesh | null; need: boolean; heat: number; raf: number; anim: number; rec: boolean;
   } | null>(null);
+  useImperativeHandle(ref, () => ({
+    getCanvas: () => S.current?.renderer.domElement ?? null,
+    setRecording: (on: boolean) => { if (S.current) { S.current.rec = on; S.current.need = true; } },
+  }), []);
   const live = useRef({ kind, design, hot });
   live.current = { kind, design, hot };
 
   // inicialização única
   useEffect(() => {
     const mount = mountRef.current!;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     mount.appendChild(renderer.domElement);
@@ -54,7 +64,7 @@ export default function MugViewer({ kind, design, version, hot, className }: Pro
     controls.maxPolarAngle = Math.PI / 2 + 0.15;
     controls.rotateSpeed = 0.9;
 
-    const st = { renderer, scene, camera, controls, mug: null as MugBuild | null, shadow: null as THREE.Mesh | null, need: true, heat: 0, raf: 0, anim: 0 };
+    const st = { renderer, scene, camera, controls, mug: null as MugBuild | null, shadow: null as THREE.Mesh | null, need: true, heat: 0, raf: 0, anim: 0, rec: false };
     S.current = st;
     controls.addEventListener('change', () => { st.need = true; });
 
@@ -71,7 +81,7 @@ export default function MugViewer({ kind, design, version, hot, className }: Pro
 
     const loop = () => {
       st.raf = requestAnimationFrame(loop);
-      if (!st.need) return;
+      if (!st.need && !st.rec) return;
       st.need = false;
       controls.update();
       renderer.render(scene, camera);
@@ -143,7 +153,9 @@ export default function MugViewer({ kind, design, version, hot, className }: Pro
   }, [hot, kind]);
 
   return <div ref={mountRef} className={className} />;
-}
+});
+
+export default MugViewer;
 
 /** Renderiza uma miniatura (PNG) de cada tipo, sem arte, usando um renderer temporário. */
 export function renderThumbnails(size = 240): Record<MugKind, string> {

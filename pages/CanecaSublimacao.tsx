@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Flame, Snowflake, Move3d } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
-import MugViewer, { renderThumbnails } from '../components/caneca/MugViewer';
+import MugViewer, { renderThumbnails, MugViewerHandle } from '../components/caneca/MugViewer';
+import RecordButton from '../components/caneca/RecordButton';
 import MugEditor from '../components/caneca/MugEditor';
 import { MUGS, MUG_ORDER, MugKind } from '../components/caneca/mugModels';
 
@@ -20,6 +21,7 @@ export default function CanecaSublimacao() {
   const { products } = useData();
   const [kind, setKind] = useState<MugKind>('comum');
   const [hot, setHot] = useState(false);
+  const viewerRef = useRef<MugViewerHandle>(null);
   const [design, setDesign] = useState<HTMLCanvasElement | null>(null);
   const [version, setVersion] = useState(0);
   const [thumbs, setThumbs] = useState<Record<MugKind, string> | null>(null);
@@ -69,7 +71,7 @@ export default function CanecaSublimacao() {
               Seu navegador não conseguiu abrir a visualização 3D.
             </div>
           ) : (
-            <MugViewer kind={kind} design={design} version={version} hot={hot} className="absolute inset-0" />
+            <MugViewer ref={viewerRef} kind={kind} design={design} version={version} hot={hot} className="absolute inset-0" />
           )}
           <div className="absolute top-3 left-4 right-4 flex items-start justify-between pointer-events-none">
             <div>
@@ -97,6 +99,7 @@ export default function CanecaSublimacao() {
               );
             })}
           </div>
+          {!webglFail && <RecordButton getCanvas={() => viewerRef.current?.getCanvas() ?? null} onRecordingChange={(on) => viewerRef.current?.setRecording(on)} />}
           {spec.magic && (
             <button
               type="button" onClick={() => setHot((h) => !h)}
