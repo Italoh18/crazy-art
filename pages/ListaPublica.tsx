@@ -6,11 +6,9 @@ import {
 } from 'lucide-react';
 import { SizeListItem } from '../types';
 
-const sizes: Record<string, string[]> = {
-  unisex: ['PP', 'P', 'M', 'G', 'GG', 'EG', 'XG1', 'XG2', 'XG3', 'XG4', 'XG5'],
-  feminina: ['PP', 'P', 'M', 'G', 'GG', 'EG', 'XG1'],
-  infantil: ['RN', '2', '4', '6', '8', '10', '12', '14', '16']
-};
+import { LIST_SIZES, defaultSize, withCurrent } from '../src/utils/sizeLists';
+
+const sizes = LIST_SIZES;
 
 const sortSizeListItems = (items: SizeListItem[]): SizeListItem[] => {
   const categoryOrder: Record<string, number> = {
@@ -189,10 +187,10 @@ export default function ListaPublica() {
     const newItem: SizeListItem = {
       id: crypto.randomUUID(),
       category: defaultCategory,
-      size: sizes[defaultCategory][2], // 'M'
+      size: defaultSize(sizes[defaultCategory]), // 'M'
       number: '',
       name: '',
-      shortSize: sizes[defaultCategory][2],
+      shortSize: defaultSize(sizes[defaultCategory]),
       shortNumber: '',
       quantity: 1,
       isSimple: isGlobalSimple
@@ -217,14 +215,14 @@ export default function ListaPublica() {
           }
           if (field === 'shortCategory') {
             updated.shortCategory = value;
-            updated.shortSize = sizes[value][2] || sizes[value][0];
+            updated.shortSize = defaultSize(sizes[value]) || sizes[value][0];
           }
           if (field === 'isConjunto' && value === true) {
             if (!updated.shortCategory) {
               updated.shortCategory = updated.category || 'unisex';
             }
             if (!updated.shortSize) {
-              updated.shortSize = sizes[updated.shortCategory][2] || sizes[updated.shortCategory][0];
+              updated.shortSize = defaultSize(sizes[updated.shortCategory]) || sizes[updated.shortCategory][0];
             }
             if (!updated.shortNumber && updated.number) {
               updated.shortNumber = updated.number;
@@ -373,7 +371,7 @@ export default function ListaPublica() {
                                 onChange={(e) => updateListRow(item.id, 'size', e.target.value)} 
                                 className="w-full bg-[#121215] border border-zinc-800 focus:border-primary rounded-xl text-xs text-white p-2.5 outline-none font-bold"
                               >
-                                {sizes[item.category].map(s => <option key={s} value={s}>{s}</option>)}
+                                {withCurrent(sizes[item.category], item.size).map(s => <option key={s} value={s}>{s}</option>)}
                               </select>
                             </div>
 
@@ -442,11 +440,11 @@ export default function ListaPublica() {
                                 <div className={item.isSimple ? "sm:col-span-8" : "sm:col-span-4"}>
                                   <label className="block text-[8px] font-black text-primary uppercase mb-1 tracking-widest">Tam Short</label>
                                   <select 
-                                    value={item.shortSize || sizes[item.shortCategory || item.category || 'unisex'][2] || sizes[item.shortCategory || item.category || 'unisex'][0]} 
+                                    value={item.shortSize || defaultSize(sizes[item.shortCategory || item.category || 'unisex']) || sizes[item.shortCategory || item.category || 'unisex'][0]} 
                                     onChange={(e) => updateListRow(item.id, 'shortSize', e.target.value)} 
                                     className="w-full bg-[#121215] border border-primary/30 focus:border-primary rounded-xl text-xs text-white p-2.5 outline-none font-bold align-middle"
                                   >
-                                    {sizes[item.shortCategory || item.category || 'unisex'].map(s => <option key={s} value={s}>{s}</option>)}
+                                    {withCurrent(sizes[item.shortCategory || item.category || 'unisex'], item.shortSize).map(s => <option key={s} value={s}>{s}</option>)}
                                   </select>
                                 </div>
 

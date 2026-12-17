@@ -17,6 +17,8 @@ import { api } from '../src/services/api';
 import { ImageUploadInput } from '../components/ImageUploadInput';
 import { generateSlug } from '../utils/slug';
 
+import { LIST_SIZES, defaultSize, withCurrent } from '../src/utils/sizeLists';
+
 type ShopStep = 'list' | 'detail' | 'questionnaire' | 'checkout' | 'success';
 
 interface CartItem {
@@ -494,11 +496,7 @@ export default function Shop() {
      return matches;
   });
 
-  const sizes = {
-    unisex: ['PP', 'P', 'M', 'G', 'GG', 'EG', 'XG1', 'XG2', 'XG3', 'XG4', 'XG5'],
-    feminina: ['PP', 'P', 'M', 'G', 'GG', 'EG', 'XG1'],
-    infantil: ['RN', '2', '4', '6', '8', '10', '12', '14', '16']
-  };
+  const sizes = LIST_SIZES;
 
   const openProduct = (product: Product) => {
     setViewingProduct(product);
@@ -1793,7 +1791,7 @@ export default function Shop() {
                                     <div className="sm:col-span-2">
                                         <label className="block text-[8px] font-bold text-zinc-600 uppercase mb-1">Tam</label>
                                         <select value={item.size} onChange={(e) => updateListRow(item.id, 'size', e.target.value)} className="w-full bg-zinc-950 border border-zinc-700 rounded-md text-[10px] text-white p-1 outline-none">
-                                            {sizes[item.category].map(s => <option key={s} value={s}>{s}</option>)}
+                                            {withCurrent(sizes[item.category], item.size).map(s => <option key={s} value={s}>{s}</option>)}
                                         </select>
                                     </div>
                                     {item.isSimple ? (

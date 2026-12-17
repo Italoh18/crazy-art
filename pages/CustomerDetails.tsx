@@ -19,6 +19,8 @@ import { MontagemMoldeDetailsSection } from '../components/MontagemMoldeDetailsS
 import MoldesTableModal from '../components/MoldesTableModal';
 import { isOrderPaid, isOrderOverdue, getOrderRemainingAmount } from '../src/utils/orderStatus';
 
+import { LIST_SIZES, defaultSize, withCurrent } from '../src/utils/sizeLists';
+
 const sortSizeListItems = (items: SizeListItem[]): SizeListItem[] => {
   const categoryOrder: Record<string, number> = {
     unisex: 1,
@@ -328,11 +330,7 @@ export default function CustomerDetails() {
   const [isRenamingList, setIsRenamingList] = useState(false);
   const [newListNameInputValue, setNewListNameInputValue] = useState("");
 
-  const listSizes: Record<string, string[]> = {
-    unisex: ['PP', 'P', 'M', 'G', 'GG', 'EG', 'XG1', 'XG2', 'XG3', 'XG4', 'XG5'],
-    feminina: ['PP', 'P', 'M', 'G', 'GG', 'EG', 'XG1'],
-    infantil: ['RN', '2', '4', '6', '8', '10', '12', '14', '16']
-  };
+  const listSizes = LIST_SIZES;
 
   const loadPublicLists = async () => {
     if (!activeId) return;
@@ -584,10 +582,10 @@ export default function CustomerDetails() {
     const newItem: SizeListItem = {
       id: crypto.randomUUID(),
       category: defaultCategory,
-      size: listSizes[defaultCategory][2], // 'M'
+      size: defaultSize(listSizes[defaultCategory]), // 'M'
       number: '',
       name: '',
-      shortSize: listSizes[defaultCategory][2],
+      shortSize: defaultSize(listSizes[defaultCategory]),
       shortNumber: '',
       quantity: 1,
       isSimple: isListSimpleMode
@@ -612,14 +610,14 @@ export default function CustomerDetails() {
           }
           if (field === 'shortCategory') {
             updated.shortCategory = value;
-            updated.shortSize = listSizes[value][2] || listSizes[value][0];
+            updated.shortSize = defaultSize(listSizes[value]) || listSizes[value][0];
           }
           if (field === 'isConjunto' && value === true) {
             if (!updated.shortCategory) {
               updated.shortCategory = updated.category || 'unisex';
             }
             if (!updated.shortSize) {
-              updated.shortSize = listSizes[updated.shortCategory][2] || listSizes[updated.shortCategory][0];
+              updated.shortSize = defaultSize(listSizes[updated.shortCategory]) || listSizes[updated.shortCategory][0];
             }
             if (!updated.shortNumber && updated.number) {
               updated.shortNumber = updated.number;
@@ -2418,7 +2416,7 @@ export default function CustomerDetails() {
                                               onChange={(e) => updatePublicListRow(item.id, 'size', e.target.value)} 
                                               className="w-full bg-[#121215] border border-white/10 rounded-lg text-xs text-white p-1.5 outline-none font-bold align-middle"
                                             >
-                                              {listSizes[item.category].map(s => <option key={s} value={s}>{s}</option>)}
+                                              {withCurrent(listSizes[item.category], item.size).map(s => <option key={s} value={s}>{s}</option>)}
                                             </select>
                                           </div>
 
@@ -2478,11 +2476,11 @@ export default function CustomerDetails() {
                                               <div className={item.isSimple ? "sm:col-span-8" : "sm:col-span-4"}>
                                                 <label className="block text-[8px] font-black text-primary uppercase mb-0.5 tracking-widest">Tam Short</label>
                                                 <select 
-                                                  value={item.shortSize || listSizes[item.shortCategory || item.category || "unisex"][2] || listSizes[item.shortCategory || item.category || "unisex"][0]} 
+                                                  value={item.shortSize || defaultSize(listSizes[item.shortCategory || item.category || "unisex"]) || listSizes[item.shortCategory || item.category || "unisex"][0]} 
                                                   onChange={(e) => updatePublicListRow(item.id, "shortSize", e.target.value)} 
                                                   className="w-full bg-[#121215] border border-primary/30 rounded-lg text-xs text-white p-1.5 outline-none font-bold"
                                                 >
-                                                  {listSizes[item.shortCategory || item.category || "unisex"].map(s => <option key={s} value={s}>{s}</option>)}
+                                                  {withCurrent(listSizes[item.shortCategory || item.category || "unisex"], item.shortSize).map(s => <option key={s} value={s}>{s}</option>)}
                                                 </select>
                                               </div>
 

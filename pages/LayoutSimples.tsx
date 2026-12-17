@@ -11,6 +11,8 @@ import { useData } from '../contexts/DataContext';
 import { ImageUploadInput } from '../components/ImageUploadInput';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import { LIST_SIZES, defaultSize, withCurrent } from '../src/utils/sizeLists';
+
 interface CatalogService {
   id: number;
   name: string;
@@ -31,11 +33,7 @@ interface RepliaItem {
   shortNumber?: string;
 }
 
-const MM_SIZES: Record<string, string[]> = {
-  unisex: ['PP', 'P', 'M', 'G', 'GG', 'EG', 'XG1', 'XG2', 'XG3', 'XG4', 'XG5'],
-  feminina: ['PP', 'P', 'M', 'G', 'GG', 'EG', 'XG1'],
-  infantil: ['RN', '2', '4', '6', '8', '10', '12', '14', '16']
-};
+const MM_SIZES = LIST_SIZES;
 
 type LayoutStep = 'briefing' | 'summary' | 'completed';
 
@@ -673,11 +671,11 @@ export default function LayoutSimples() {
                                  <div className="sm:col-span-2 space-y-1">
                                    <p className="text-[9px] text-zinc-600 font-extrabold uppercase tracking-wide">Tam (Blusa)</p>
                                    <select 
-                                     value={replica.size || MM_SIZES[replica.category || 'unisex'][2]} 
+                                     value={replica.size || defaultSize(MM_SIZES[replica.category || 'unisex'])} 
                                      onChange={(e) => updateReplica(replica.id, 'size', e.target.value)}
                                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-white focus:border-primary outline-none font-bold"
                                    >
-                                     {MM_SIZES[replica.category || 'unisex'].map(s => <option key={s} value={s}>{s}</option>)}
+                                     {withCurrent(MM_SIZES[replica.category || 'unisex'], replica.size).map(s => <option key={s} value={s}>{s}</option>)}
                                    </select>
                                  </div>
 
@@ -724,11 +722,11 @@ export default function LayoutSimples() {
                                       <div className="sm:col-span-4 space-y-1">
                                         <p className="text-[9px] text-primary font-extrabold uppercase tracking-wide">Tam Short</p>
                                         <select 
-                                          value={replica.shortSize || MM_SIZES[replica.shortCategory || replica.category || "unisex"][2]} 
+                                          value={replica.shortSize || defaultSize(MM_SIZES[replica.shortCategory || replica.category || "unisex"])} 
                                           onChange={(e) => updateReplica(replica.id, "shortSize", e.target.value)} 
                                           className="w-full bg-zinc-900 border border-primary/30 rounded-xl px-3 py-2.5 text-xs text-white focus:border-primary outline-none font-bold"
                                         >
-                                          {MM_SIZES[replica.shortCategory || replica.category || "unisex"].map(s => <option key={s} value={s}>{s}</option>)}
+                                          {withCurrent(MM_SIZES[replica.shortCategory || replica.category || "unisex"], replica.shortSize).map(s => <option key={s} value={s}>{s}</option>)}
                                         </select>
                                       </div>
 

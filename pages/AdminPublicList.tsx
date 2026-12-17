@@ -25,6 +25,8 @@ import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router-dom';
 
+import { LIST_SIZES, defaultSize, withCurrent } from '../src/utils/sizeLists';
+
 interface SizeListItem {
   id: string;
   category: 'unisex' | 'feminina' | 'infantil';
@@ -52,11 +54,7 @@ interface PublicListRecord {
   is_locked: number;
 }
 
-const listSizes: Record<string, string[]> = {
-  unisex: ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EG'],
-  feminina: ['PP (Baby)', 'P (Baby)', 'M (Baby)', 'G (Baby)', 'GG (Baby)'],
-  infantil: ['RN', '2', '4', '6', '8', '10', '12', '14', '16']
-};
+const listSizes = LIST_SIZES;
 
 export default function AdminPublicList() {
   const { customers, loadData } = useData();
@@ -825,7 +823,7 @@ export default function AdminPublicList() {
                         onChange={(e) => updateRow(item.id, 'size', e.target.value)}
                         className="w-full bg-[#121215] border border-white/10 rounded-xl text-xs text-white p-2.5 outline-none font-bold focus:border-primary"
                       >
-                        {listSizes[item.category].map(s => <option key={s} value={s}>{s}</option>)}
+                        {withCurrent(listSizes[item.category], item.size).map(s => <option key={s} value={s}>{s}</option>)}
                       </select>
                     </div>
 
@@ -894,7 +892,7 @@ export default function AdminPublicList() {
                             onChange={(e) => updateRow(item.id, 'shortSize', e.target.value)}
                             className="w-full bg-[#121215] border border-primary/40 rounded-xl text-xs text-white p-2.5 outline-none font-bold focus:border-primary"
                           >
-                            {listSizes[item.shortCategory || item.category || 'unisex'].map(s => <option key={s} value={s}>{s}</option>)}
+                            {withCurrent(listSizes[item.shortCategory || item.category || 'unisex'], item.shortSize).map(s => <option key={s} value={s}>{s}</option>)}
                           </select>
                         </div>
 
