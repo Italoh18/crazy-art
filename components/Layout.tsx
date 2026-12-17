@@ -113,6 +113,13 @@ export const Layout = ({ children }: { children?: React.ReactNode }) => {
           <div className="flex flex-col text-center md:text-left">
             <h2 className="text-xl font-bold text-white mb-1 uppercase bg-clip-text text-transparent bg-crazy-gradient tracking-widest drop-shadow-sm" style={timesFont}>CRAZY ART</h2>
             <p className="text-zinc-500 text-xs tracking-wide">transformando ideias em realidade</p>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=R.+Abdalla+Mamed%2C+288+-+Jardim+Nassim+Mamed%2C+Sert%C3%A3ozinho+-+SP%2C+14164-166"
+              target="_blank" rel="noopener noreferrer"
+              className="text-zinc-500 hover:text-white transition text-[11px] leading-snug mt-2"
+            >
+              R. Abdalla Mamed, 288 - Jardim Nassim Mamed<br />Sertãozinho - SP, 14164-166
+            </a>
           </div>
           <div className="flex flex-col items-center">
             <div className="flex items-center space-x-6">
