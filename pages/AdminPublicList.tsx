@@ -25,7 +25,7 @@ import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router-dom';
 
-import { LIST_SIZES, defaultSize, withCurrent } from '../src/utils/sizeLists';
+import { LIST_SIZES, defaultSize, withCurrent, sortSizeListItems } from '../src/utils/sizeLists';
 
 interface SizeListItem {
   id: string;
@@ -256,7 +256,7 @@ export default function AdminPublicList() {
           body: JSON.stringify({
             clientId: selectedClientId,
             title: listTitle.trim(),
-            items: items
+            items: sortSizeListItems(items)
           })
         });
 
@@ -281,7 +281,7 @@ export default function AdminPublicList() {
           body: JSON.stringify({
             clientId: selectedClientId,
             title: listTitle.trim(),
-            items: items
+            items: sortSizeListItems(items)
           })
         });
 
